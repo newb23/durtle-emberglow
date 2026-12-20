@@ -27,19 +27,19 @@ class EmberglowBinarySensorDescription(BinarySensorEntityDescription):
 BINARY_SENSORS: tuple[EmberglowBinarySensorDescription, ...] = (
     EmberglowBinarySensorDescription(
         key="reviews_due",
-        name="Reviews due",
+        name="Durtle Emberglow Reviews due",
         icon="mdi:bell-ring-outline",
         is_on_fn=lambda data: data["summary"].get("reviews_available", 0) > 0,
     ),
     EmberglowBinarySensorDescription(
         key="lessons_available",
-        name="Lessons available",
+        name="Durtle Emberglow Lessons available",
         icon="mdi:school-outline",
         is_on_fn=lambda data: data["summary"].get("lessons_available", 0) > 0,
     ),
     EmberglowBinarySensorDescription(
         key="on_vacation",
-        name="On vacation",
+        name="Durtle Emberglow On vacation",
         icon="mdi:beach",
         is_on_fn=lambda data: data["user"].get("vacation_started_at") is not None,
     ),
