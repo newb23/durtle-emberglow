@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any
 
 from homeassistant.components.sensor import SensorEntity, SensorEntityDescription
@@ -14,6 +15,18 @@ from .const import DOMAIN
 from .coordinator import EmberglowCoordinator
 
 type Entry = Any  # ConfigEntry[EmberglowCoordinator]
+
+
+def _parse_ts(value: Any) -> datetime | None:
+    """WaniKani timestamps are ISO 8601 strings; HA wants a datetime."""
+    if value is None:
+        return None
+    if isinstance(value, datetime):
+        return value
+    try:
+        return datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -41,7 +54,7 @@ SENSORS: tuple[EmberglowSensorDescription, ...] = (
         name="Next reviews at",
         icon="mdi:clock-outline",
         device_class="timestamp",
-        value_fn=lambda data: data["summary"].get("next_reviews_at"),
+        value_fn=lambda data: _parse_ts(data["summary"].get("next_reviews_at")),
     ),
     EmberglowSensorDescription(
         key="level",
