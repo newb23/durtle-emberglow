@@ -55,10 +55,13 @@ class Syncer:
             log.warning("DURTLE_WANIKANI_TOKEN is not set; sync loop disabled")
             return
         # Initial full sync immediately, then poll on the fastest cadence.
+        # Order matters: the cheap, hot endpoints go first so the API/HA sees
+        # something useful within seconds; the big subject backfill comes last.
         next_due: dict[str, datetime] = {}
+        first_pass = True
         while not self._stop.is_set():
             now = _utcnow()
-            for kind in ("summary", "assignments", "subjects", "user"):
+            for kind in self._order(first_pass):
                 if kind in next_due and now < next_due[kind]:
                     continue
                 try:
@@ -72,10 +75,17 @@ class Syncer:
                     log.exception("sync %s crashed", kind)
                 interval = getattr(self.settings, f"{kind}_interval")
                 next_due[kind] = _utcnow() + timedelta(seconds=interval)
+            first_pass = False
             try:
                 await asyncio.wait_for(self._stop.wait(), timeout=30)
             except TimeoutError:
                 pass
+
+    @staticmethod
+    def _order(first_pass: bool) -> tuple[str, ...]:
+        if first_pass:
+            return ("user", "summary", "assignments", "subjects")
+        return ("summary", "user", "assignments", "subjects")
 
     # --- individual syncs ---------------------------------------------
     async def _sync_summary(self) -> None:
