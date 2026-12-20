@@ -1,0 +1,86 @@
+"""Sensors for Durtle Emberglow."""
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any
+
+from homeassistant.components.sensor import SensorEntity, SensorEntityDescription
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
+
+from .const import DOMAIN
+from .coordinator import EmberglowCoordinator
+
+type Entry = Any  # ConfigEntry[EmberglowCoordinator]
+
+
+@dataclass(frozen=True, kw_only=True)
+class EmberglowSensorDescription(SensorEntityDescription):
+    value_fn: Callable[[dict[str, Any]], Any]
+
+
+SENSORS: tuple[EmberglowSensorDescription, ...] = (
+    EmberglowSensorDescription(
+        key="reviews_available",
+        name="Reviews available",
+        icon="mdi:cards-outline",
+        state_class="measurement",
+        value_fn=lambda data: data["summary"].get("reviews_available", 0),
+    ),
+    EmberglowSensorDescription(
+        key="lessons_available",
+        name="Lessons available",
+        icon="mdi:book-open-variant",
+        state_class="measurement",
+        value_fn=lambda data: data["summary"].get("lessons_available", 0),
+    ),
+    EmberglowSensorDescription(
+        key="next_reviews_at",
+        name="Next reviews at",
+        icon="mdi:clock-outline",
+        device_class="timestamp",
+        value_fn=lambda data: data["summary"].get("next_reviews_at"),
+    ),
+    EmberglowSensorDescription(
+        key="level",
+        name="Level",
+        icon="mdi:stairs-up",
+        state_class="measurement",
+        value_fn=lambda data: data["user"].get("level"),
+    ),
+    EmberglowSensorDescription(
+        key="username",
+        name="Username",
+        icon="mdi:account",
+        value_fn=lambda data: data["user"].get("username"),
+    ),
+)
+
+
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: Entry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
+    coordinator: EmberglowCoordinator = entry.runtime_data
+    async_add_entities(EmberglowSensor(coordinator, desc) for desc in SENSORS)
+
+
+class EmberglowSensor(CoordinatorEntity[EmberglowCoordinator], SensorEntity):
+    """A sensor backed by the Emberglow coordinator."""
+
+    entity_description: EmberglowSensorDescription
+    _attr_has_entity_name = True
+
+    def __init__(
+        self, coordinator: EmberglowCoordinator, description: EmberglowSensorDescription
+    ) -> None:
+        super().__init__(coordinator)
+        self.entity_description = description
+        self._attr_unique_id = f"{DOMAIN}_{description.key}"
+
+    @property
+    def native_value(self) -> Any:
+        return self.entity_description.value_fn(self.coordinator.data or {})

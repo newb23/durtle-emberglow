@@ -1,0 +1,25 @@
+services:
+  durtle-emberglow:
+    image: newb23/durtle-emberglow:${EMBERGLOW_TAG:-latest}
+    container_name: durtle-emberglow
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DURTLE_WANIKANI_TOKEN: ${DURTLE_WANIKANI_TOKEN}
+      DURTLE_API_KEY: ${DURTLE_API_KEY:-}
+      DURTLE_DB_PATH: /data/emberglow.db
+      DURTLE_SUMMARY_INTERVAL: ${DURTLE_SUMMARY_INTERVAL:-300}
+      DURTLE_ASSIGNMENTS_INTERVAL: ${DURTLE_ASSIGNMENTS_INTERVAL:-600}
+    ports:
+      - "${EMBERGLOW_PORT:-8787}:8787"
+    volumes:
+      - emberglow-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8787/healthz').status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+volumes:
+  emberglow-data:

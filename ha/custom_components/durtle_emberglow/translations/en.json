@@ -1,0 +1,21 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Durtle Emberglow",
+        "description": "Enter the address of your Durtle Emberglow container.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "api_key": "API key (optional)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to Durtle Emberglow. Check the host, port and API key."
+    },
+    "abort": {
+      "already_configured": "This Durtle Emberglow instance is already configured."
+    }
+  }
+}

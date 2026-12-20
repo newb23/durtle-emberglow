@@ -1,0 +1,12 @@
+{
+  "domain": "durtle_emberglow",
+  "name": "Durtle Emberglow",
+  "codeowners": ["@newb23"],
+  "config_flow": true,
+  "documentation": "https://github.com/newb23/durtle-emberglow",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/newb23/durtle-emberglow/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
