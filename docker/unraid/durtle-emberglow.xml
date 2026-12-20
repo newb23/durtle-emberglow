@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<Container>
+  <Name>Durtle Emberglow</Name>
+  <Repository>newb23/durtle-emberglow:latest</Repository>
+  <Registry>https://hub.docker.com/r/newb23/durtle-emberglow/</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/newb23/durtle-emberglow</Support>
+  <Project>https://github.com/newb23/durtle-emberglow</Project>
+  <Overview>Unofficial third-party WaniKani companion: local cache + REST/SSE API for Home Assistant and the Smouldering Durtles Android app.</Overview>
+  <Category>HomeAutomation:</Category>
+  <WebUI>http://[IP]:[PORT:8789]/docs</WebUI>
+  <TemplateURL/>
+  <Icon>https://raw.githubusercontent.com/selfhst/icons/main/svg/docker.svg</Icon>
+  <ExtraParams/>
+  <PostArgs/>
+  <CPUset/>
+  <DateModified/>
+  <Config Name="Port" Target="8787" Default="8789" Mode="tcp" Description="Container Port: 8787" Type="Port" Display="always" Required="true" Mask="false">8789</Config>
+  <Config Name="Data" Target="/data" Default="/mnt/user/appdata/durtle-emberglow" Mode="rw" Description="SQLite cache (emberglow.db) lives here" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/durtle-emberglow</Config>
+  <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="UID to run as (Unraid: nobody=99)" Type="Variable" Display="advanced-hide" Required="false" Mask="false">99</Config>
+  <Config Name="PGID" Target="PGID" Default="100" Mode="" Description="GID to run as (Unraid: users=100)" Type="Variable" Display="advanced-hide" Required="false" Mask="false">100</Config>
+  <Config Name="TZ" Target="TZ" Default="Asia/Tokyo" Mode="" Description="Timezone" Type="Variable" Display="advanced-hide" Required="false" Mask="false">Asia/Tokyo</Config>
+  <Config Name="WaniKani token" Target="DURTLE_WANIKANI_TOKEN" Default="" Mode="" Description="WaniKani v2 personal access token (read-only scope is enough for v0.1)" Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="API key" Target="DURTLE_API_KEY" Default="" Mode="" Description="Optional shared secret required on X-Api-Key for /api/v1/* — leave empty for LAN-only" Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="DB path" Target="DURTLE_DB_PATH" Default="/data/emberglow.db" Mode="" Description="SQLite file inside the container" Type="Variable" Display="advanced" Required="false" Mask="false">/data/emberglow.db</Config>
+  <Config Name="Summary interval" Target="DURTLE_SUMMARY_INTERVAL" Default="300" Mode="" Description="Seconds between /summary polls" Type="Variable" Display="advanced" Required="false" Mask="false">300</Config>
+  <Config Name="Assignments interval" Target="DURTLE_ASSIGNMENTS_INTERVAL" Default="600" Mode="" Description="Seconds between incremental /assignments polls" Type="Variable" Display="advanced" Required="false" Mask="false">600</Config>
+  <Config Name="Log level" Target="DURTLE_LOG_LEVEL" Default="INFO" Mode="" Description="INFO or DEBUG" Type="Variable" Display="advanced" Required="false" Mask="false">INFO</Config>
+</Container>
